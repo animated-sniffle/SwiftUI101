@@ -9,13 +9,17 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        VStack(spacing: 20) {
+            Image(systemName: "hand.wave.fill")
+                .font(.system(size:72))
+                .foregroundStyle(.yellow)
+            Text("Hello, SwiftUI")
+                .font(.largeTitle)
+                .bold()
+            Text("My first iOS App")
+                .font(.body)
+                .foregroundStyle(.secondary)
         }
-        .padding()
     }
 }
 
