@@ -7,12 +7,40 @@
 
 import SwiftUI
 
+
 struct ContentView: View {
     
     @State private var books: [Book] = []
     @State private var showAddBookSheet: Bool = false
     
     @State private var bookToEdit: Book?
+    @State private var bookToDelete: Book?
+    
+    @State private var searchText: String = ""
+    @State private var sortOption = SortOption.titleAscending
+    
+    var processedBooks: [Book] {
+        let filteredBooks = books.filter { book in
+                searchText.isEmpty ||
+                book.title.localizedStandardContains(searchText) ||
+                book.author.localizedStandardContains(searchText) ||
+                book.genre.displayName.localizedStandardContains(searchText)
+        }
+        
+        switch sortOption {
+        case .authorAscending:
+            return filteredBooks.sorted { $0.author.localizedStandardCompare($1.author) == .orderedAscending}
+        case .authorDescending:
+            return filteredBooks.sorted { $0.author.localizedStandardCompare($1.author) == .orderedDescending}
+        case .titleAscending:
+            return filteredBooks.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending}
+        case .titleDescending:
+            return filteredBooks.sorted { $0.title.localizedStandardCompare($1.title) == .orderedDescending}
+        case .genre:
+            return filteredBooks.sorted { $0.genre.displayName.localizedStandardCompare($1.genre.displayName) == .orderedAscending}
+        }
+    }
+    
     
     var body: some View {
         NavigationStack {
@@ -23,14 +51,20 @@ struct ContentView: View {
                         systemImage: "book.closed.fill",
                         description: Text("Add a book to get started")
                     )
+                } else if processedBooks.isEmpty{
+                    ContentUnavailableView(
+                        "No books found",
+                        systemImage: "exclamationmark.triangle",
+                        description: Text("Try refining your search")
+                    )
                 } else {
-                    List(books) { book in
+                    List(processedBooks) { book in
                         NavigationLink(destination: BookDetailView(book: book)) {
                             BookRow(book: book)
                         }
                         .swipeActions(edge: .trailing) {
                             Button(role: .destructive, action: {
-                                deleteBook(book)
+                                bookToDelete = book
                             }) {
                                 Image(systemName: "trash")
                             }
@@ -50,13 +84,24 @@ struct ContentView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                // Semantic placement handles both platforms automatically
                 ToolbarItem(placement: .primaryAction) {
                     Button(action: presentAddBookSheet) {
                         Label("Add Book", systemImage: "plus")
                     }
                 }
+                ToolbarItem(placement: .secondaryAction) {
+                    Menu {
+                        Picker("Sort By", selection: $sortOption) {
+                            ForEach(SortOption.allCases) { option in
+                                Text(option.rawValue).tag(option)
+                            }
+                        }
+                    } label: {
+                        Label("Sort", systemImage: "arrow.up.arrow.down")
+                    }
+                }
             }
+            .searchable(text: $searchText, prompt: "Search Books...")
             .sheet(isPresented: $showAddBookSheet) {
                 AddBookView { newBook in
                      books.append(newBook)
@@ -66,6 +111,25 @@ struct ContentView: View {
                 EditBookView(book: book) { editedBook in
                     editBook(editedBook)
                 }
+            }
+            .confirmationDialog(
+                "Are you sure?",
+                isPresented: Binding(
+                    get: { bookToDelete != nil },
+                    set: { if !$0 { bookToDelete = nil } }
+                ),
+                titleVisibility: .visible
+            ) {
+                Button("Delete \(bookToDelete?.title ?? "")", role: .destructive) {
+                    if let book = bookToDelete {
+                        deleteBook(book)
+                    }
+                }
+                Button("Cancel", role: .cancel) {
+                    bookToDelete = nil
+                }
+            } message: {
+                Text("This action cannot be undone!")
             }
         }
     }
@@ -83,6 +147,7 @@ struct ContentView: View {
     
     private func deleteBook(_ book: Book) {
         books.removeAll(where: { $0.id == book.id })
+        bookToDelete = nil
     }
 }
 
