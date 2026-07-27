@@ -36,17 +36,21 @@ struct ContentView: View {
     private func loadInitialData() {
         do {
             try store.load()
+            hasLoadedInitialData = true
         } catch {
-            print("Failed to parse or load JSON Store contents: \(error.localizedDescription)")
+            print(
+                "Failed to load workouts: \(error.localizedDescription)"
+            )
         }
     }
     
     private func saveCurrentData() {
         do {
             try store.save()
-            hasLoadedInitialData = true
         } catch {
-            print("Failed to commit workout updates to storage hardware: \(error.localizedDescription)")
+            print(
+                "Failed to save workouts: \(error.localizedDescription)"
+            )
         }
     }
 }
