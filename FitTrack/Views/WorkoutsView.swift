@@ -161,7 +161,9 @@ struct WorkoutRowView: View {
     
     var body: some View {
         HStack {
-            Image(systemName: workout.title.lowercased())
+            Image(systemName: UIImage(systemName: workout.title.lowercased()) != nil ? workout.title.lowercased() : "figure.run")
+                            .font(.title)
+                            .frame(width: 40)
             VStack(alignment: .leading) {
                 Text(workout.title)
                     .font(.title2)

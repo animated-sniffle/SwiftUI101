@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct Workout: Identifiable {
+struct Workout: Identifiable, Codable, Equatable {
     var id: UUID
     var title: String
     var durationInMinutes: Int
